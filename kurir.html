@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaundryGo - Mitra Kurir</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script>tailwind.config={theme:{extend:{colors:{primary:'#F97316'}}}}</script>
+</head>
+<body class="bg-gray-50">
+    <div id="layar-auth" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white p-6 rounded-xl shadow">
+            <div class="text-center mb-6"><i class="fa fa-truck text-primary text-3xl"></i><h1 class="text-xl font-bold mt-2">Mitra Kurir</h1></div>
+            <div class="flex mb-4 rounded-lg overflow-hidden border">
+                <button id="tab-login" class="flex-1 py-2 bg-primary text-white font-medium" onclick="gantiTab('login')">Masuk</button>
+                <button id="tab-daftar" class="flex-1 py-2 bg-white text-gray-600 font-medium" onclick="gantiTab('daftar')">Daftar</button>
+            </div>
+            <form id="form-login" class="space-y-4" onsubmit="prosesLogin(event)">
+                <div><label class="block text-sm font-medium mb-1">Nomor HP</label><input type="tel" id="login-hp" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Kata Sandi</label><input type="password" id="login-sandi" class="w-full border p-3 rounded-lg" required></div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg">Masuk</button>
+            </form>
+            <form id="form-daftar" class="space-y-4 hidden" onsubmit="prosesDaftar(event)">
+                <div><label class="block text-sm font-medium mb-1">Nama Lengkap</label><input type="text" id="daftar-nama" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Nomor HP</label><input type="tel" id="daftar-hp" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Kendaraan</label><select id="daftar-kendaraan" class="w-full border p-3 rounded-lg" required><option>Motor</option><option>Mobil</option></select></div>
+                <div><label class="block text-sm font-medium mb-1">Wilayah Operasi</label><select id="daftar-wilayah" class="w-full border p-3 rounded-lg" required>
+                    <option>Denpasar Selatan</option><option>Denpasar Timur</option><option>Denpasar Barat</option>
+                    <option>Denpasar Utara</option><option>Badung</option><option>Gianyar</option>
+                </select></div>
+                <div><label class="block text-sm font-medium mb-1">Plat Nomor</label><input type="text" id="daftar-plat" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Sandi</label><input type="password" id="daftar-sandi" class="w-full border p-3 rounded-lg" required minlength="6"></div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg">Daftar Mitra</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="layar-utama" class="hidden">
+        <nav class="bg-white fixed w-full top-0 shadow z-50">
+            <div class="p-4 flex justify-between items-center">
+                <span class="font-bold text-xl text-primary">Mitra Kurir</span>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm bg-green-100 text-green-700 px-2 py-1 rounded">ONLINE</span>
+                    <button onclick="bukaProfil()" class="text-lg"><i class="fa fa-user-circle-o"></i></button>
+                </div>
+            </div>
+        </nav>
+        <main class="pt-20 pb-28 px-4">
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-green-50 p-4 rounded-xl shadow">
+                    <p class="text-xs text-gray-600">Dompet Tunai</p>
+                    <p id="saldo-tunai" class="text-lg font-bold text-green-700">Rp 0</p>
+                    <button onclick="bukaDompet('tunai')" class="text-xs text-green-600 mt-1">Lihat</button>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-xl shadow">
+                    <p class="text-xs text-gray-600">Dompet Kredit</p>
+                    <p id="saldo-kredit" class="text-lg font-bold text-blue-700">Rp 0</p>
+                    <button onclick="bukaDompet('kredit')" class="text-xs text-blue-600 mt-1">Lihat</button>
+                </div>
+            </div>
+
+            <div class="bg-amber-50 p-4 rounded-xl shadow mb-4 border border-amber-200">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-bold text-amber-800"><i class="fa fa-gift mr-2"></i>Insentif & Bonus</h3>
+                    <span class="text-xs bg-amber-200 text-amber-800 px-2 py-1 rounded">AKTIF</span>
+                </div>
+                <div class="mb-3">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>Target Harian: 5 pesanan</span>
+                        <span id="progres-harian">0/5</span>
+                    </div>
+                    <div class="w-full bg-amber-200 rounded-full h-2">
+                        <div id="bar-harian" class="bg-amber-500 h-2 rounded-full" style="width:0%"></div>
+                    </div>
+                    <p class="text-xs text-amber-700 mt-1">Bonus harian: <b>Rp 5.000</b></p>
+                </div>
+                <div class="mb-3">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>Target Mingguan: 30 pesanan</span>
+                        <span id="progres-mingguan">0/30</span>
+                    </div>
+                    <div class="w-full bg-amber-200 rounded-full h-2">
+                        <div id="bar-mingguan" class="bg-amber-600 h-2 rounded-full" style="width:0%"></div>
+                    </div>
+                    <p class="text-xs text-amber-700 mt-1">Bonus mingguan: <b>Rp 50.000</b></p>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span>Total Bonus Didapat</span>
+                    <span id="total-bonus" class="font-bold text-amber-800">Rp 0</span>
+                </div>
+                <button onclick="bukaDetailInsentif()" class="w-full mt-3 bg-amber-500 text-white py-2 rounded text-sm font-medium">Lihat Syarat & Riwayat</button>
+            </div>
+
+            <button onclick="bukaTarikSaldo()" class="w-full bg-yellow-500 text-white py-2 rounded-lg mb-4 font-medium">
+                <i class="fa fa-money mr-2"></i>Tarik Saldo ke Rekening
+            </button>
+
+            <div class="bg-blue-50 p-3 rounded-lg mb-4 text-sm">
+                <i class="fa fa-map-marker mr-2"></i>Wilayah Anda: <span id="wilayah-aktif" class="font-semibold">-</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-xl shadow text-center">
+                    <p class="text-sm text-gray-600">Pesanan Selesai</p>
+                    <p id="jumlah-selesai" class="text-xl font-bold text-primary">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow text-center">
+                    <p class="text-sm text-gray-600">Total Komisi</p>
+                    <p id="total-komisi" class="text-xl font-bold text-green-600">Rp 0</p>
+                </div>
+            </div>
+
+            <h3 class="font-bold mb-4">🔔 Pesanan di Wilayah Anda</h3>
+            <div id="pesanan-baru" class="mb-8"><div class="text-center text-gray-500 py-6">Menunggu pesanan baru...</div></div>
+            
+            <h3 class="font-bold mb-4">📋 Pesanan Saya</h3>
+            <div id="pesanan-saya" class="text-center text-gray-500 py-6">Belum ada pesanan diambil</div>
+        </main>
+
+        <div class="fixed bottom-0 left-0 right-0 bg-white shadow-t border-t z-50">
+            <div class="flex justify-around py-3">
+                <button onclick="bukaHalaman('beranda')" class="text-primary text-center"><i class="fa fa-home text-lg"></i><p class="text-xs mt-1">Beranda</p></button>
+                <button onclick="bukaDompet('tunai')" class="text-gray-500 text-center"><i class="fa fa-wallet text-lg"></i><p class="text-xs mt-1">Dompet</p></button>
+                <button onclick="bukaRekening()" class="text-gray-500 text-center"><i class="fa fa-bank text-lg"></i><p class="text-xs mt-1">Rekening</p></button>
+                <button onclick="bukaProfil()" class="text-gray-500 text-center"><i class="fa fa-user text-lg"></i><p class="text-xs mt-1">Akun</p></button>
+            </div>
+        </div>
+
+        <div id="modal-dompet" class="fixed inset-0 bg-black/50 hidden flex items-end z-50">
+            <div class="bg-white w-full p-5 rounded-t-2xl">
+                <div class="flex justify-between items-center mb-4"><h3 id="judul-dompet" class="font-bold text-lg">Dompet</h3><button onclick="tutupModal()" class="text-gray-500"><i class="fa fa-times"></i></button></div>
+                <p id="nilai-dompet" class="text-2xl font-bold mb-4">Rp 0</p>
+                <h4 class="font-semibold mb-2">Riwayat Transaksi</h4>
+                <div id="riwayat-dompet" class="max-h-60 overflow-y-auto text-sm"><p class="text-gray-500 text-center py-4">Belum ada transaksi</p></div>
+            </div>
+        </div>
+
+        <div id="modal-rekening" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white w-full max-w-md p-5 rounded-xl">
+                <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">Data Rekening</h3><button onclick="tutupModal()" class="text-gray-500"><i class="fa fa-times"></i></button></div>
+                <div class="space-y-3">
+                    <div><label class="text-sm">Nama Bank</label><select id="bank" class="w-full border p-2 rounded mt-1"><option>BCA</option><option>Mandiri</option><option>BNI</option><option>BRI</option><option>Bank Bali</option><option>E-Wallet: Dana/OVO/GoPay</option></select></div>
+                    <div><label class="text-sm">Nomor Rekening/Akun</label><input type="text" id="no-rek" class="w-full border p-2 rounded mt-1" placeholder="Contoh: 123456789"></div>
+                    <div><label class="text-sm">Nama Pemilik</label><input type="text" id="nama-rek" class="w-full border p-2 rounded mt-1" placeholder="Sesuai KTP"></div>
+                    <button onclick="simpanRekening()" class="w-full bg-primary text-white py-2 rounded mt-2">Simpan Rekening</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-tarik" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white w-full max-w-md p-5 rounded-xl">
+                <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">Tarik Saldo</h3><button onclick="tutupModal()" class="text-gray-500"><i class="fa fa-times"></i></button></div>
+                <p class="text-sm text-gray-600 mb-3">Saldo Dompet Tunai: <span id="sisa-tarik" class="font-bold">Rp 0</span></p>
+                <p class="text-sm text-gray-600 mb-3">Ke Rekening: <span id="tujuan-rek">-</span></p>
+                <div class="mb-3"><label class="text-sm">Jumlah Penarikan (Min. Rp 10.000)</label><input type="number" id="jumlah-tarik" min="10000" class="w-full border p-2 rounded mt-1"></div>
+                <button onclick="prosesTarik()" class="w-full bg-green-600 text-white py-2 rounded mt-2">Ajukan Penarikan</button>
+            </div>
+        </div>
+
+        <div id="modal-insentif" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white w-full max-w-md p-5 rounded-xl max-h-[80vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">Syarat & Riwayat Insentif</h3><button onclick="tutupModal()" class="text-gray-500"><i class="fa fa-times"></i></button></div>
+                <div class="bg-blue-50 p-3 rounded-lg mb-4 text-sm">
+                    <h4 class="font-semibold mb-2">📋 Syarat Umum</h4>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Pesanan harus berstatus SELESAI</li>
+                        <li>Wajib online minimal 6 jam sehari</li>
+                        <li>Tidak ada pelanggaran batas wilayah</li>
+                        <li>Rating minimal 4,5 bintang</li>
+                    </ul>
+                </div>
+                <div class="bg-green-50 p-3 rounded-lg mb-4 text-sm">
+                    <h4 class="font-semibold mb-2">🎁 Bonus Tambahan</h4>
+                    <ul class="list-disc list-inside text-gray-700 space-y-1">
+                        <li>Jam Sibuk (12-14 & 17-19): +Rp 1.000/pesanan</li>
+                        <li>Bonus Kurir Baru 7 Hari: +10% komisi</li>
+                    </ul>
+                </div>
+                <h4 class="font-semibold mb-2">📜 Riwayat Insentif</h4>
+                <div id="riwayat-insentif" class="text-sm"><p class="text-gray-500 text-center py-4">Belum ada insentif</p></div>
+            </div>
+        </div>
+
+        <div id="modal-profil" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white w-full max-w-md p-5 rounded-xl">
+                <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">Profil Kurir</h3><button onclick="tutupModal()" class="text-gray-500"><i class="fa fa-times"></i></button></div>
+                <div class="space-y-3 text-sm">
+                    <div><p class="text-gray-600">Nama</p><p id="profil-nama">-</p></div>
+                    <div><p class="text-gray-600">HP</p><p id="profil-hp">-</p></div>
+                    <div><p class="text-gray-600">Wilayah</p><p id="profil-wilayah">-</p></div>
+                    <div><p class="text-gray-600">Kendaraan</p><p id="profil-kendaraan">-</p></div>
+                </div>
+                <div class="mt-4 pt-4 border-t">
+                    <h4 class="font-semibold mb-2">Ubah Sandi</h4>
+                    <input type="password" id="sandi-lama-kurir" placeholder="Sandi Lama" class="w-full border p-2 rounded mb-2">
+                    <input type="password" id="sandi-baru-kurir" placeholder="Sandi Baru" class="w-full border p-2 rounded mb-2">
+                    <button onclick="ubahSandiKurir()" class="w-full bg-yellow-500 text-white py-2 rounded">Simpan</button>
+                </div>
+                <button onclick="keluarAkun()" class="w-full bg-red-50 text-red-600 py-2 rounded mt-3">Keluar Akun</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function ambilAkun() { return JSON.parse(localStorage.getItem('akun_kurir')||'[]') }
+        function simpanAkun(d) { localStorage.setItem('akun_kurir', JSON.stringify(d)) }
+        function ambilPesanan() { return JSON.parse(localStorage.getItem('semua_pesanan')||'[]') }
+        function simpanPesanan(d) { localStorage.setItem('semua_pesanan', JSON.stringify(d)) }
+        let kurirSekarang = null, pesananTerakhir = 0;
+
+        if(localStorage.getItem('login_kurir') === 'true') {
+            kurirSekarang = JSON.parse(localStorage.getItem('kurir_aktif'));
+            if(!kurirSekarang.dompetTunai) kurirSekarang.dompetTunai = 0;
+            if(!kurirSekarang.dompetKredit) kurirSekarang.dompetKredit = 0;
+            if(!kurirSekarang.rekening) kurirSekarang.rekening = {};
+            if(!kurirSekarang.riwayatDompet) kurirSekarang.riwayatDompet = [];
+            if(!kurirSekarang.insentif) kurirSekarang.insentif = {
+                harian: { tanggal: new Date().toDateString(), jumlah: 0, didapat: false },
+                mingguan: { minggu: getMingguIni(), jumlah: 0, didapat: false },
+                totalBonus: 0, riwayat: []
+            };
+            simpanDataKurir();
+            document.getElementById('layar-auth').classList.add('hidden');
+            document.getElementById('layar-utama').classList.remove('hidden');
+            document.getElementById('wilayah-aktif').textContent = kurirSekarang.wilayah;
+            muatSaldo(); muatInsentif();
+            setInterval(muatPesanan, 2000);
+        }
+
+        function simpanDataKurir() {
+            const akun = ambilAkun();
+            const idx = akun.findIndex(a=>a.hp===kurirSekarang.hp);
+            if(idx>-1) { akun[idx] = kurirSekarang; simpanAkun(akun); localStorage.setItem('kurir_aktif', JSON.stringify(kurirSekarang)) }
+        }
+        function muatSaldo() {
+            document.getElementById('saldo-tunai').textContent = `Rp ${kurirSekarang.dompetTunai.toLocaleString('id-ID')}`;
+            document.getElementById('saldo-kredit').textContent = `Rp ${kurirSekarang.dompetKredit.toLocaleString('id-ID')}`;
+        }
+        function getMingguIni() {
+            const d = new Date();
+            const mulai = new Date(d.setDate(d.getDate() - d.getDay() + 1));
+            return mulai.toDateString();
+        }
+        function cekResetTarget() {
+            if(kurirSekarang.insentif.harian.tanggal !== new Date().toDateString())
+                kurirSekarang.insentif.harian = { tanggal: new Date().toDateString(), jumlah: 0, didapat: false };
+            if(kurirSekarang.insentif.mingguan.minggu !== getMingguIni())
+                kurirSekarang.insentif.mingguan = { minggu: getMingguIni(), jumlah: 0, didapat: false };
+            simpanDataKurir();
+        }
+        function muatInsentif() {
+            const ph = Math.min(100, (kurirSekarang.insentif.harian.jumlah/5)*100);
+            const pm = Math.min(100, (kurirSekarang.insentif.mingguan.jumlah/30)*100);
+            document.getElementById('progres-harian').textContent = `${kurirSekarang.insentif.harian.jumlah}/5`;
+            document.getElementById('bar-harian').style.width = `${ph}%`;
+            document.getElementById('progres-mingguan').textContent = `${kurirSekarang.insentif.mingguan.jumlah}/30`;
+            document.getElementById('bar-mingguan').style.width = `${pm}%`;
+            document.getElementById('total-bonus').textContent = `Rp ${kurirSekarang.insentif.totalBonus.toLocaleString('id-ID')}`;
+        }
+        function hitungInsentif() {
+            cekResetTarget();
+            const selesai = ambilPesanan().filter(p=>p.kurir===kurirSekarang.nama && p.status==='Selesai');
+            selesai.forEach(p=>{
+                if(!kurirSekarang.insentif.harian.didapat) {
+                    kurirSekarang.insentif.harian.jumlah++;
+                    if(kurirSekarang.insentif.harian.jumlah>=5) {
+                        kurirSekarang.insentif.harian.didapat = true;
+                        kurirSekarang.dompetTunai +=5000;
+                        kurirSekarang.insentif.totalBonus +=5000;
+                        kurirSekarang.insentif.riwayat.unshift({jenis:'Bonus Harian',nilai:5000,waktu:new Date().toLocaleString('id-ID')});
+                    }
+                }
+                if(!kurirSekarang.insentif.mingguan.didapat) {
+                    kurirSekarang.insentif.mingguan.jumlah++;
+                    if(kurirSekarang.insentif.mingguan.jumlah>=30) {
+                        kurirSekarang.insentif.mingguan.didapat = true;
+                        kurirSekarang.dompetTunai +=50000;
+                        kurirSekarang.insentif.totalBonus +=50000;
+                        kurirSekarang.insentif.riwayat.unshift({jenis:'Bonus Mingguan',nilai:50000,waktu:new Date().toLocaleString('id-ID')});
+                    }
+                }
+            });
+            simpanDataKurir(); muatSaldo(); muatInsentif();
+        }
+
+        function gantiTab(tab) {
+            const l = t

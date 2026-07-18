@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaundryGo - Panel Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script>tailwind.config={theme:{extend:{colors:{primary:'#F97316'}}}}</script>
+</head>
+<body class="bg-gray-50">
+    <div id="layar-login" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white p-6 rounded-xl shadow">
+            <div class="text-center mb-6"><i class="fa fa-cog text-primary text-3xl"></i><h1 class="text-xl font-bold mt-2">Panel Admin</h1></div>
+            <form onsubmit="prosesLoginAdmin(event)" class="space-y-4">
+                <div><label class="block text-sm font-medium mb-1">Kode Admin</label><input type="text" id="kode-admin" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Kata Sandi</label><input type="password" id="sandi-admin" class="w-full border p-3 rounded-lg" required></div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg">Masuk Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="layar-admin" class="hidden">
+        <nav class="bg-white fixed w-full top-0 shadow z-50">
+            <div class="p-4 flex justify-between items-center">
+                <span class="font-bold text-xl text-primary">Panel Pengelola</span>
+                <button onclick="keluarAdmin()" class="text-sm text-red-500">Keluar</button>
+            </div>
+        </nav>
+        <main class="pt-20 pb-8 px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-xl shadow text-center"><p class="text-sm text-gray-600">Total Pesanan</p><p id="stat-pesanan" class="text-xl font-bold">0</p></div>
+                <div class="bg-white p-4 rounded-xl shadow text-center"><p class="text-sm text-gray-600">Pesanan Selesai</p><p id="stat-selesai" class="text-xl font-bold text-green-600">0</p></div>
+                <div class="bg-white p-4 rounded-xl shadow text-center"><p class="text-sm text-gray-600">Mitra Kurir</p><p id="stat-kurir" class="text-xl font-bold text-blue-600">0</p></div>
+                <div class="bg-white p-4 rounded-xl shadow text-center"><p class="text-sm text-gray-600">Total Pendapatan</p><p id="stat-pendapatan" class="text-xl font-bold text-amber-600">Rp 0</p></div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-lg">📋 Daftar Semua Pesanan</h3>
+                    <button onclick="eksporExcel()" class="bg-green-600 text-white px-4 py-2 rounded text-sm"><i class="fa fa-download mr-2"></i>Ekspor Excel</button>
+                </div>
+                <div id="tabel-pesanan" class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-100"><tr><th class="p-2 text-left">Waktu</th><th class="p-2 text-left">Pelanggan</th><th class="p-2 text-left">Layanan</th><th class="p-2 text-left">Total</th><th class="p-2 text-left">Kurir</th><th class="p-2 text-left">Status</th></tr></thead>
+                        <tbody id="isi-tabel"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow mb-6">
+                <h3 class="font-bold text-lg mb-4">⚙️ Pengaturan Harga & Komisi</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="text-sm">Cuci & Kering (Rp/Kg)</label><input type="number" id="harga-cuci" class="w-full border p-2 rounded mt-1" value="7000"></div>
+                    <div><label class="text-sm">Cuci & Setrika (Rp/Kg)</label><input type="number" id="harga-setrika" class="w-full border p-2 rounded mt-1" value="9000"></div>
+                    <div><label class="text-sm">Selimut/Bedcover (Rp/Unit)</label><input type="number" id="harga-selimut" class="w-full border p-2 rounded mt-1" value="25000"></div>
+                    <div><label class="text-sm">Cuci Sepatu (Rp/Unit)</label><input type="number" id="harga-sepatu" class="w-full border p-2 rounded mt-1" value="15000"></div>
+                    <div><label class="text-sm">Komisi Kurir (%)</label><input type="number" id="persen-komisi" class="w-full border p-2 rounded mt-1" value="20"></div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow">
+                <h3 class="font-bold text-lg mb-4">🎁 Pengaturan Insentif</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div><label class="text-sm">Target Harian (Pesanan)</label><input type="number" id="target-harian" class="w-full border p-2 rounded mt-1" value="5"></div>
+                    <div><label class="text-sm">Bonus Harian (Rp)</label><input type="number" id="bonus-harian" class="w-full border p-2 rounded mt-1" value="5000"></div>
+                    <div><label class="text-sm">Target Mingguan (Pesanan)</label><input type="number" id="target-mingguan" class="w-full border p-2 rounded mt-1" value="30"></div>
+                    <div><label class="text-sm">Bonus Mingguan (Rp)</label><input type="number" id="bonus-mingguan" class="w-full border p-2 rounded mt-1" value="50000"></div>
+                </div>
+                <button onclick="simpanSemuaPengaturan()" class="w-full bg-primary text-white py-2 rounded mt-4">Simpan Semua Pengaturan</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const KODE_ADMIN = 'adminlaundry', SANDI_ADMIN = 'admin123';
+        function ambilPesanan() { return JSON.parse(localStorage.getItem('semua_pesanan')||'[]') }
+        function ambilKurir() { return JSON.parse(localStorage.getItem('akun_kurir')||'[]') }
+        function ambilPengaturan() { return JSON.parse(localStorage.getItem('pengaturan')||'{}') }
+        function simpanPengaturan(d) { localStorage.setItem('pengaturan', JSON.stringify(d)) }
+
+        if(localStorage.getItem('login_admin')==='true') { tampilkanAdmin(); }
+        function prosesLoginAdmin(e) {
+            e.preventDefault();
+            const k = document.getElementById('kode-admin').value.trim();
+            const s = document.getElementById('sandi-admin').value.trim();
+            if(k===KODE_ADMIN && s===SANDI_ADMIN) {
+                localStorage.setItem('login_admin','true'); tampilkanAdmin();
+            } else alert('Kode atau sandi admin salah!');
+        }
+        function tampilkanAdmin() {
+            document.getElementById('layar-login').classList.add('hidden');
+            document.getElementById('layar-admin').classList.remove('hidden');
+            muatData(); muatPengaturan();
+        }
+        function keluarAdmin() { localStorage.removeItem('login_admin'); location.reload(); }
+        function muatData() {
+            const pesanan = ambilPesanan();
+            document.getElementById('stat-pesanan').textContent = pesanan.length;
+            document.getElementById('stat-selesai').textContent = pesanan.filter(p=>p.status==='Selesai').length;
+            document.getElementById('stat-kurir').textContent = ambilKurir().length;
+            let total = 0; pesanan.filter(p=>p.status==='Selesai').forEach(p=>total+=parseInt(p.total.replace(/\D/g,'')));
+            document.getElementById('stat-pendapatan').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+            document.getElementById('isi-tabel').innerHTML = pesanan.length?pesanan.map(p=>`<tr class="border-b"><td class="p-2">${p.waktu}</td><td class="p-2">${p.pelanggan}</td><td class="p-2">${p.jenis_layanan}</td><td class="p-2">${p.total}</td><td class="p-2">${p.kurir}</td><td class="p-2"><span class="px-2 py-1 rounded text-xs ${p.status==='Selesai'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'}">${p.status}</span></td></tr>`).join(''):'<tr><td colspan="6" class="p-4 text-center text-gray-500">Belum ada pesanan</td></tr>';
+        }
+        function muatPengaturan() {
+            const p = ambilPengaturan();
+            if(p.hargaCuci) document.getElementById('harga-cuci').value = p.hargaCuci;
+            if(p.hargaSetrika) document.getElementById('harga-setrika').value = p.hargaSetrika;
+            if(p.hargaSelimut) document.getElementById('harga-selimut').value = p.hargaSelimut;
+            if(p.hargaSepatu) document.getElementById('harga-sepatu').value = p.hargaSepatu;
+            if(p.komisi) document.getElementById('persen-komisi').value = p.komisi;
+            if(p.targetHarian) document.getElementById('target-harian').value = p.targetHarian;
+            if(p.bonusHarian) document.getElementById('bonus-harian').value = p.bonusHarian;
+            if(p.targetMingguan) document.getElementById('target-mingguan').value = p.targetMingguan;
+            if(p.bonusMingguan) document.getElementById('bonus-mingguan').value = p.bonusMingguan;
+        }
+        function simpanSemuaPengaturan() {
+            simpanPengaturan({
+                hargaCuci: parseInt(document.getElementById('harga-cuci').value),
+                hargaSetrika: parseInt(document.getElementById('harga-setrika').value),
+                hargaSelimut: parseInt(document.getElementById('harga-selimut').value),
+                hargaSepatu: parseInt(document.getElementById('harga-sepatu').value),
+                komisi: parseInt(document.getElementById('persen-komisi').value),
+                targetHarian: parseInt(document.getElementById('target-harian').value),
+                bonusHarian: parseInt(document.getElementById('bonus-harian').value),
+                targetMingguan: parseInt(document.getElementById('target-mingguan').value),
+                bonusMingguan: parseInt(document.getElementById('bonus-mingguan').value)
+            });
+            alert('Semua pengaturan tersimpan!');
+        }
+        function eksporExcel() {
+            const p = ambilPesanan();
+            let csv = "Waktu,Pelanggan,HP,Alamat,Layanan,Jumlah,Total,Kurir,Status\n";
+            p.forEach(x=>csv+=`"${x.waktu}","${x.pelanggan}","${x.hp}","${x.alamat}","${x.jenis_layanan}","${x.jumlah}","${x.total}","${x.kurir}","${x.status}"\n`);

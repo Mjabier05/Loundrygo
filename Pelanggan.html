@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaundryGo - Pesan Laundry Sekarang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script>tailwind.config={theme:{extend:{colors:{primary:'#F97316'}}}}</script>
+</head>
+<body class="bg-gray-50">
+    <div id="layar-auth" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white p-6 rounded-xl shadow">
+            <div class="text-center mb-6"><i class="fa fa-tshirt text-primary text-3xl"></i><h1 class="text-xl font-bold mt-2">LaundryGo</h1></div>
+            <div class="flex mb-4 rounded-lg overflow-hidden border">
+                <button id="tab-login" class="flex-1 py-2 bg-primary text-white font-medium" onclick="gantiTab('login')">Masuk</button>
+                <button id="tab-daftar" class="flex-1 py-2 bg-white text-gray-600 font-medium" onclick="gantiTab('daftar')">Daftar</button>
+            </div>
+            <form id="form-login" class="space-y-4" onsubmit="prosesLogin(event)">
+                <div><label class="block text-sm font-medium mb-1">Nomor HP</label><input type="tel" id="login-hp" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Kata Sandi</label><input type="password" id="login-sandi" class="w-full border p-3 rounded-lg" required></div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg">Masuk</button>
+            </form>
+            <form id="form-daftar" class="space-y-4 hidden" onsubmit="prosesDaftar(event)">
+                <div><label class="block text-sm font-medium mb-1">Nama Lengkap</label><input type="text" id="daftar-nama" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Nomor HP</label><input type="tel" id="daftar-hp" class="w-full border p-3 rounded-lg" required></div>
+                <div><label class="block text-sm font-medium mb-1">Alamat Lengkap</label><textarea id="daftar-alamat" class="w-full border p-3 rounded-lg" rows="2" required></textarea></div>
+                <div><label class="block text-sm font-medium mb-1">Kata Sandi</label><input type="password" id="daftar-sandi" class="w-full border p-3 rounded-lg" required minlength="6"></div>
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg">Daftar Akun</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="layar-utama" class="hidden">
+        <nav class="bg-white fixed w-full top-0 shadow z-50">
+            <div class="p-4 flex justify-between items-center">
+                <span class="font-bold text-xl text-primary">LaundryGo</span>
+                <button onclick="keluarAkun()" class="text-sm text-gray-500">Keluar</button>
+            </div>
+        </nav>
+        <main class="pt-20 pb-24 px-4">
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button onclick="bukaPesan('cuci')" class="bg-white p-5 rounded-xl shadow text-center">
+                    <i class="fa fa-tint text-primary text-2xl mb-2"></i>
+                    <p class="font-medium">Cuci & Kering</p>
+                </button>
+                <button onclick="bukaPesan('setrika')" class="bg-white p-5 rounded-xl shadow text-center">
+                    <i class="fa fa-thermometer-full text-primary text-2xl mb-2"></i>
+                    <p class="font-medium">Cuci & Setrika</p>
+                </button>
+                <button onclick="bukaPesan('selimut')" class="bg-white p-5 rounded-xl shadow text-center">
+                    <i class="fa fa-bed text-primary text-2xl mb-2"></i>
+                    <p class="font-medium">Selimut/Bedcover</p>
+                </button>
+                <button onclick="bukaPesan('sepatu')" class="bg-white p-5 rounded-xl shadow text-center">
+                    <i class="fa fa-shoe-prints text-primary text-2xl mb-2"></i>
+                    <p class="font-medium">Cuci Sepatu</p>
+                </button>
+            </div>
+
+            <h3 class="font-bold mb-3">Pesanan Saya</h3>
+            <div id="daftar-pesanan">
+                <div class="text-center text-gray-500 py-6">Belum ada pesanan</div>
+            </div>
+        </main>
+
+        <div class="fixed bottom-0 left-0 right-0 bg-white shadow-t border-t z-50">
+            <div class="flex justify-around py-3">
+                <button onclick="bukaHalaman('beranda')" class="text-primary text-center"><i class="fa fa-home text-lg"></i><p class="text-xs mt-1">Beranda</p></button>
+                <button onclick="bukaHalaman('riwayat')" class="text-gray-500 text-center"><i class="fa fa-list-alt text-lg"></i><p class="text-xs mt-1">Riwayat</p></button>
+                <button onclick="bukaHalaman('profil')" class="text-gray-500 text-center"><i class="fa fa-user text-lg"></i><p class="text-xs mt-1">Profil</p></button>
+            </div>
+        </div>
+
+        <div id="modal-pesan" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white w-full max-w-md p-5 rounded-xl">
+                <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">Buat Pesanan</h3><button onclick="tutupModal()" class="text-gray-500"><i class="fa fa-times"></i></button></div>
+                <div class="mb-3"><label class="text-sm">Jenis Layanan</label><input type="text" id="jenis-layanan" class="w-full border p-2 rounded mt-1 bg-gray-100" readonly></div>
+                <div class="mb-3"><label class="text-sm">Jumlah/Kg</label><input type="number" id="jumlah" min="1" class="w-full border p-2 rounded mt-1" placeholder="Masukkan jumlah"></div>
+                <div class="mb-3"><label class="text-sm">Waktu Penjemputan</label><input type="datetime-local" id="waktu-jemput" class="w-full border p-2 rounded mt-1"></div>
+                <div class="mb-3"><label class="text-sm">Catatan Khusus</label><textarea id="catatan" class="w-full border p-2 rounded mt-1" rows="2" placeholder="Contoh: Hindari pemutih"></textarea></div>
+                <button onclick="kirimPesanan()" class="w-full bg-primary text-white py-2 rounded mt-2">Pesan Sekarang</button>
+            </div>
+        </div>
+
+        <div id="modal-sandi" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white w-full max-w-md p-5 rounded-xl">
+                <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">Ubah Kata Sandi</h3><button onclick="tutupModal()" class="text-gray-500"><i class="fa fa-times"></i></button></div>
+                <div class="mb-3"><label class="text-sm">Sandi Lama</label><input type="password" id="sandi-lama" class="w-full border p-2 rounded mt-1"></div>
+                <div class="mb-3"><label class="text-sm">Sandi Baru</label><input type="password" id="sandi-baru" class="w-full border p-2 rounded mt-1" minlength="6"></div>
+                <div class="mb-3"><label class="text-sm">Konfirmasi Sandi Baru</label><input type="password" id="sandi-ulang" class="w-full border p-2 rounded mt-1" minlength="6"></div>
+                <button onclick="ubahSandi()" class="w-full bg-yellow-500 text-white py-2 rounded mt-2">Simpan Sandi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function ambilPelanggan() { return JSON.parse(localStorage.getItem('data_pelanggan')||'[]') }
+        function simpanPelanggan(d) { localStorage.setItem('data_pelanggan', JSON.stringify(d)) }
+        function ambilPesanan() { return JSON.parse(localStorage.getItem('semua_pesanan')||'[]') }
+        function simpanPesanan(d) { localStorage.setItem('semua_pesanan', JSON.stringify(d)) }
+        let penggunaSekarang = null;
+
+        if(localStorage.getItem('login_pelanggan') === 'true') {
+            penggunaSekarang = JSON.parse(localStorage.getItem('pelanggan_aktif'));
+            document.getElementById('layar-auth').classList.add('hidden');
+            document.getElementById('layar-utama').classList.remove('hidden');
+            muatPesanan();
+        }
+
+        function gantiTab(tab) {
+            const l = tab==='login';
+            document.getElementById('tab-login').className = `flex-1 py-2 ${l?'bg-primary text-white':'bg-white text-gray-600'}`;
+            document.getElementById('tab-daftar').className = `flex-1 py-2 ${!l?'bg-primary text-white':'bg-white text-gray-600'}`;
+            document.getElementById('form-login').classList.toggle('hidden', !l);
+            document.getElementById('form-daftar').classList.toggle('hidden', l);
+        }
+        function prosesDaftar(e) {
+            e.preventDefault();
+            const hp = document.getElementById('daftar-hp').value.trim();
+            const list = ambilPelanggan();
+            if(list.find(a=>a.hp===hp)) return alert('Nomor sudah terdaftar!');
+            list.push({
+                nama: document.getElementById('daftar-nama').value,
+                hp: hp,
+                alamat: document.getElementById('daftar-alamat').value,
+                sandi: document.getElementById('daftar-sandi').value
+            });
+            simpanPelanggan(list);
+            alert('Pendaftaran berhasil! Silakan masuk.');
+            gantiTab('login');
+        }
+        function prosesLogin(e) {
+            e.preventDefault();
+            const hp = document.getElementById('login-hp').value.trim();
+            const sandi = document.getElementById('login-sandi').value.trim();
+            const akun = ambilPelanggan().find(a=>a.hp===hp && a.sandi===sandi);
+            if(!akun) return alert('Nomor atau sandi salah!');
+            penggunaSekarang = akun;
+            localStorage.setItem('login_pelanggan', 'true');
+            localStorage.setItem('pelanggan_aktif', JSON.stringify(akun));
+            location.reload();
+        }
+        function keluarAkun() {
+            localStorage.removeItem('login_pelanggan');
+            localStorage.removeItem('pelanggan_aktif');
+            location.reload();
+        }
+        function ubahSandi() {
+            const lama = document.getElementById('sandi-lama').value.trim();
+            const baru = document.getElementById('sandi-baru').value.trim();
+            const ulang = document.getElementById('sandi-ulang').value.trim();
+            const list = ambilPelanggan();
+            const idx = list.findIndex(a=>a.hp===penggunaSekarang.hp);
+            if(list[idx].sandi !== lama) return alert('Sandi lama salah!');
+            if(baru !== ulang) return alert('Sandi baru tidak cocok!');
+            if(baru.length <6) return alert('Minimal 6 karakter!');
+            list[idx].sandi = baru;
+            penggunaSekarang.sandi = baru;
+            simpanPelanggan(list);
+            localStorage.setItem('pelanggan_aktif', JSON.stringify(penggunaSekarang));
+            alert('Sandi berhasil diubah!');
+            tutupModal();
+        }
+
+        function bukaPesan(jenis) {
+            document.getElementById('modal-pesan').classList.remove('hidden');
+            const nama = {cuci:'Cuci & Kering',setrika:'Cuci & Setrika',selimut:'Selimut/Bedcover',sepatu:'Cuci Sepatu'}[jenis];
+            document.getElementById('jenis-layanan').value = nama;
+        }
+        function kirimPesanan() {
+            const jumlah = parseInt(document.getElementById('jumlah').value);
+            const waktu = document.getElementById('waktu-jemput').value;
+            if(!jumlah || !waktu) return alert('Lengkapi data pesanan!');
+            const hargaSatuan = {cuci:7000,setrika:9000,selimut:25000,sepatu:15000};
+            const jenis = document.getElementById('jenis-layanan').value;
+            let idJenis = 'cuci';
+            if(jenis.includes('Setrika')) idJenis='setrika';
+            if(jenis.includes('Selimut')) idJenis='selimut';
+            if(jenis.includes('Sepatu')) idJenis='sepatu';
+            const total = hargaSatuan[idJenis] * jumlah;
+            
+            const semua = ambilPesanan();
+            semua.push({
+                id: Date.now(),
+                pelanggan: penggunaSekarang.nama,
+                hp: penggunaSekarang.hp,
+                alamat: penggunaSekarang.alamat,
+                jenis_layanan: jenis,
+                jumlah: jumlah+' Kg/Unit',
+                total: 'Rp '+total.toLocaleString('id-ID'),
+                waktu_jemput: waktu,
+                catatan: document.getElementById('catatan').value,
+                status: 'Menunggu Kurir',
+                kurir: '-',
+                waktu: new Date().toLocaleString('id-ID')
+            });
+            simpanPesanan(semua);
+            alert('Pesanan terkirim! Kurir akan segera dihubungkan.');
+            tutupModal();
+            muatPesanan();
+        }
+        function muatPesanan() {
+            const semua = ambilPesanan().filter(p=>p.hp===penggunaSekarang.hp);
+            if(semua.length===0) {
+                document.getElementById('daftar-pesanan').innerHTML = '<div class="text-center text-gray-500 py-6">Belum ada pesanan</div>';
+                return;
+            }
+            document.getElementById('daftar-pesanan').innerHTML = semua.map(pesanan=>`
+                <div class="bg-white p-4 rounded-xl shadow mb-3">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-medium">${pesanan.jenis_layanan}</span>
+                        <span class="text-xs px-2 py-1 rounded ${pesanan.status==='Selesai'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'}">${pesanan.status}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">Jumlah: ${pesanan.jumlah}</p>
+                    <p class="text-sm text-gray-600">Total: ${pesanan.total}</p>
+                    <p class="text-sm text-gray-600">Kurir: ${pesanan.kurir}</p>
+                </div>
+            `).join('');
+        }
+        function tutupModal() {
+            document.querySelectorAll('#modal-pesan,#modal-sandi').forEach(m=>m.classList.add('hidden'));
+        }
+        function bukaHalaman(h) {
+            if(h==='profil') document.getElementById('modal-sandi').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
